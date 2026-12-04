@@ -1,0 +1,21 @@
+services:
+  historic-events-kb:
+    environment:
+      KB_DATA_FILE: /data/historic-events.json
+    volumes:
+    - ./large/historic-events.json:/data/historic-events.json:ro
+  persons-involved-kb:
+    environment:
+      KB_DATA_FILE: /data/persons-involved.json
+    volumes:
+    - ./large/persons-involved.json:/data/persons-involved.json:ro
+  countries-kb:
+    environment:
+      KB_DATA_FILE: /data/countries.json
+    volumes:
+    - ./large/countries.json:/data/countries.json:ro
+  person-details-kb:
+    environment:
+      KB_DATA_FILE: /data/person-details.json
+    volumes:
+    - ./large/person-details.json:/data/person-details.json:ro

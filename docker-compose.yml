@@ -14,3 +14,8 @@ services:
       - "${PORT}:8000"
     volumes:
       - .:/app
+  lodview:
+    #make sure to 'docker build . -t lodview' in the git repo of LodView
+    image: lodview
+    ports:
+      - "8081:8080"

@@ -16,7 +16,11 @@ from knowledge_mapper.knowledge_interaction import (
 KE_URL = os.getenv("KE_URL")
 KB_ID = os.getenv("KB_ID")
 KB_NAME = KB_ID.split("/")[-1]
-KB_DATA = json.loads(os.getenv("KB_DATA"))
+if "KB_DATA_FILE" in os.environ:
+    with open(os.environ["KB_DATA_FILE"]) as f:
+        KB_DATA = json.load(f)
+else:
+    KB_DATA = json.loads(os.getenv("KB_DATA"))
 if "PREFIXES" in os.environ:
     PREFIXES = json.loads(os.getenv("PREFIXES"))
 else:
@@ -45,7 +49,7 @@ def answering_kb():
     ) -> List[Dict[str, str]]:
         log.info(f"ANSWER KI is handling a request...")
         log.info(bindings)
-        log.info(KB_DATA)
+        log.info(f"KB has {len(KB_DATA)} rows")
         return match_bindings(
             bindings,
             KB_DATA,
