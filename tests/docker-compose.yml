@@ -1,16 +1,17 @@
 services:
   # This is the knowledge directory, facilitating discovery between different runtimes. It exposes its service over port 8282.
   kd:
-    image: ghcr.io/tno/knowledge-engine/knowledge-directory:1.2.3
+    image: ghcr.io/tno/knowledge-engine/knowledge-directory:1.5.0
 
   # We create one runtime that contains the different test knowledge bases. This runtime is available via port 8280 
   kbs-runtime:
-    image: ghcr.io/tno/knowledge-engine/smart-connector:1.3.1
+    image: ghcr.io/tno/knowledge-engine/smart-connector:1.5.0
     environment: 
       KE_RUNTIME_PORT: 8081
       KE_RUNTIME_EXPOSED_URL: http://kbs-runtime:8081
       KD_URL: http://kd:8282
       KE_REASONER_LEVEL: 4
+      KE_KB_WAIT_TIMEOUT: 60
     ports:
       - "8280:8280"
 
@@ -22,27 +23,73 @@ services:
       KB_ID: http://example.org/a-historic-events-knowledge-base-id
       PREFIXES: |
         {
-          "ex": "http://example.org/"
+          "ex": "https://tno.nl/",
+          "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+          "geo": "http://www.w3.org/2003/01/geo/wgs84_pos#"
         }
       GRAPH_PATTERN: |
+        ?event rdf:type ex:HistoricEvent .
         ?event ex:hasOccurredAt ?datetime .
         ?event ex:hasNumberOfPeople ?people .
+        ?event geo:lat ?latitude .
+        ?event geo:long ?longitude .
       KB_DATA: |
         [
           {
-            "event": "<http://example.org/BiggestClimateStrikes>",
+            "event": "<https://tno.nl/BiggestClimateStrikes>",
             "datetime": "\"2019-09-20T09:00:00+00:00\"^^<http://www.w3.org/2001/XMLSchema#dateTime>",
-            "people": "\"7600000\"^^<http://www.w3.org/2001/XMLSchema#integer>"
+            "people": "\"7600000\"^^<http://www.w3.org/2001/XMLSchema#integer>",
+            "latitude": "\"59.32761150200849\"^^<http://www.w3.org/2001/XMLSchema#float>",
+            "longitude": "\"18.067556082659234\"^^<http://www.w3.org/2001/XMLSchema#float>"
           },
           {
-            "event": "<http://example.org/FirstLandingOnTheMoon>",
+            "event": "<https://tno.nl/FirstLandingOnTheMoon>",
             "datetime": "\"1969-07-20T20:05:00+00:00\"^^<http://www.w3.org/2001/XMLSchema#dateTime>",
-            "people": "\"500\"^^<http://www.w3.org/2001/XMLSchema#integer>"
+            "people": "\"500\"^^<http://www.w3.org/2001/XMLSchema#integer>",
+            "latitude": "\"13.374349198538916\"^^<http://www.w3.org/2001/XMLSchema#float>",
+            "longitude": "\"-169.14095351949004\"^^<http://www.w3.org/2001/XMLSchema#float>"
           },
           {
-            "event": "<http://example.org/IntroductionOfTheEuro>",
+            "event": "<https://tno.nl/IntroductionOfTheEuro>",
             "datetime": "\"2002-01-01T00:00:00+00:00\"^^<http://www.w3.org/2001/XMLSchema#dateTime>",
-            "people": "\"100\"^^<http://www.w3.org/2001/XMLSchema#integer>"
+            "people": "\"100\"^^<http://www.w3.org/2001/XMLSchema#integer>",
+            "latitude": "\"50.837444206415086\"^^<http://www.w3.org/2001/XMLSchema#float>",
+            "longitude": "\"5.703011684078864\"^^<http://www.w3.org/2001/XMLSchema#float>"
+          },
+          {
+            "event": "<http://example.org/WrightBrothersFirstFlight>",
+            "datetime": "\"1903-12-17T10:35:00+00:00\"^^<http://www.w3.org/2001/XMLSchema#dateTime>",
+            "people": "\"5\"^^<http://www.w3.org/2001/XMLSchema#integer>",
+            "latitude": "\"36.0143\"^^<http://www.w3.org/2001/XMLSchema#float>",
+            "longitude": "\"-75.6679\"^^<http://www.w3.org/2001/XMLSchema#float>"
+          },
+          {
+            "event": "<https://tno.nl/FallOfTheBerlinWall>",
+            "datetime": "\"1989-11-09T18:53:00+00:00\"^^<http://www.w3.org/2001/XMLSchema#dateTime>",
+            "people": "\"100000\"^^<http://www.w3.org/2001/XMLSchema#integer>",
+            "latitude": "\"52.5163\"^^<http://www.w3.org/2001/XMLSchema#float>",
+            "longitude": "\"13.3777\"^^<http://www.w3.org/2001/XMLSchema#float>"
+          },
+          {
+            "event": "<https://tno.nl/InventionOfTheWorldWideWeb>",
+            "datetime": "\"1989-03-12T00:00:00+00:00\"^^<http://www.w3.org/2001/XMLSchema#dateTime>",
+            "people": "\"1\"^^<http://www.w3.org/2001/XMLSchema#integer>",
+            "latitude": "\"46.2330\"^^<http://www.w3.org/2001/XMLSchema#float>",
+            "longitude": "\"6.0557\"^^<http://www.w3.org/2001/XMLSchema#float>"
+          },
+          {
+            "event": "<http://example.org/TitanicSinks>",
+            "datetime": "\"1912-04-15T02:20:00+00:00\"^^<http://www.w3.org/2001/XMLSchema#dateTime>",
+            "people": "\"2224\"^^<http://www.w3.org/2001/XMLSchema#integer>",
+            "latitude": "\"41.7325\"^^<http://www.w3.org/2001/XMLSchema#float>",
+            "longitude": "\"-49.9469\"^^<http://www.w3.org/2001/XMLSchema#float>"
+          },
+          {
+            "event": "<http://example.org/FirstHumanInSpace>",
+            "datetime": "\"1961-04-12T06:07:00+00:00\"^^<http://www.w3.org/2001/XMLSchema#dateTime>",
+            "people": "\"1\"^^<http://www.w3.org/2001/XMLSchema#integer>",
+            "latitude": "\"45.9646\"^^<http://www.w3.org/2001/XMLSchema#float>",
+            "longitude": "\"63.3052\"^^<http://www.w3.org/2001/XMLSchema#float>"
           }
         ]
 
@@ -55,19 +102,297 @@ services:
       KB_ID: http://example.org/a-persons-involved-knowledge-base-id
       PREFIXES: |
         {
-          "ex": "http://example.org/"
+          "ex": "https://tno.nl/",
+          "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+          "foaf": "http://xmlns.com/foaf/0.1/"
         }
       GRAPH_PATTERN: |
         ?event ex:mainPersonsInvolved ?person .
+        ?person rdf:type ex:Person .
+        ?person ex:firstname ?firstname .
+        ?person ex:lastname ?lastname .
+        ?person foaf:depiction ?image .
       KB_DATA: |
         [
           {
-            "event": "<http://example.org/FirstLandingOnTheMoon>",
-            "person": "<http://example.org/Neil_Armstrong>"
+            "event": "<https://tno.nl/FirstLandingOnTheMoon>",
+            "person": "<https://tno.nl/Neil_Armstrong>",
+            "firstname": "\"Neil\"",
+            "lastname": "\"Armstrong\"",
+            "image": "<https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Neil_Armstrong_pose.jpg/330px-Neil_Armstrong_pose.jpg>"
           },
           {
-            "event": "<http://example.org/BiggestClimateStrikes>",
-            "person": "<http://example.org/Greta_Thunberg>"
+            "event": "<https://tno.nl/BiggestClimateStrikes>",
+            "person": "<https://tno.nl/Greta_Thunberg>",
+            "firstname": "\"Greta\"",
+            "lastname": "\"Thunberg\"",
+            "image": "<https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Greta_Thunberg_in_Stockholm_%28cropped5%29.jpg/330px-Greta_Thunberg_in_Stockholm_%28cropped5%29.jpg>"
+          },
+          {
+            "event": "<https://tno.nl/BiggestClimateStrikes>",
+            "person": "<https://tno.nl/Hannah_Prins>",
+            "firstname": "\"Hannah\"",
+            "lastname": "\"Prins\"",
+            "image": "<https://www.leadersinfinance.nl/wp-content/uploads/2025/01/Hannah-Prins-Header.jpg>"
+          },
+          {
+            "event": "<https://tno.nl/FirstLandingOnTheMoon>",
+            "person": "<https://tno.nl/Buzz_Aldrin>",
+            "firstname": "\"Buzz\"",
+            "lastname": "\"Aldrin\"",
+            "image": "<https://upload.wikimedia.org/wikipedia/commons/thumb/d/dc/Buzz_Aldrin.jpg/330px-Buzz_Aldrin.jpg>"
+          },
+          {
+            "event": "<https://tno.nl/FirstLandingOnTheMoon>",
+            "person": "<https://tno.nl/Michael_Collins>",
+            "firstname": "\"Michael\"",
+            "lastname": "\"Collins\"",
+            "image": "<https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Michael_Collins_%28S69-31742%2C_restoration%29.jpg/330px-Michael_Collins_%28S69-31742%2C_restoration%29.jpg>"
+          },
+          {
+            "event": "<https://tno.nl/IntroductionOfTheEuro>",
+            "person": "<https://tno.nl/Christine_Lagarde>",
+            "firstname": "\"Christine\"",
+            "lastname": "\"Lagarde\"",
+            "image": "<https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/Lagarde_ECB_Portrait_2019.jpg/330px-Lagarde_ECB_Portrait_2019.jpg>"
+          },
+          {
+            "event": "<http://example.org/WrightBrothersFirstFlight>",
+            "person": "<http://example.org/Orville_Wright>",
+            "firstname": "\"Orville\"",
+            "lastname": "\"Wright\"",
+            "image": "<https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Orville_Wright_1905-crop.jpg/330px-Orville_Wright_1905-crop.jpg>"
+          },
+          {
+            "event": "<http://example.org/WrightBrothersFirstFlight>",
+            "person": "<http://example.org/Wilbur_Wright>",
+            "firstname": "\"Wilbur\"",
+            "lastname": "\"Wright\"",
+            "image": "<https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/Wilbur_Wright-crop.jpg/330px-Wilbur_Wright-crop.jpg>"
+          },
+          {
+            "event": "<https://tno.nl/FallOfTheBerlinWall>",
+            "person": "<https://tno.nl/Guenter_Schabowski>",
+            "firstname": "\"Günter\"",
+            "lastname": "\"Schabowski\"",
+            "image": "<https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/Bundesarchiv_Bild_183-1982-0504-421%2C_G%C3%BCnter_Schabowski.jpg/330px-Bundesarchiv_Bild_183-1982-0504-421%2C_G%C3%BCnter_Schabowski.jpg>"
+          },
+          {
+            "event": "<https://tno.nl/FallOfTheBerlinWall>",
+            "person": "<https://tno.nl/Helmut_Kohl>",
+            "firstname": "\"Helmut\"",
+            "lastname": "\"Kohl\"",
+            "image": "<https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/Helmut_Kohl_%281996%29_cropped_%282%29.jpg/330px-Helmut_Kohl_%281996%29_cropped_%282%29.jpg>"
+          },
+          {
+            "event": "<https://tno.nl/InventionOfTheWorldWideWeb>",
+            "person": "<https://tno.nl/Tim_Berners-Lee>",
+            "firstname": "\"Tim\"",
+            "lastname": "\"Berners-Lee\"",
+            "image": "<https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/Tim_Berners-Lee_at_the_2025_Web_Summit_%28Cropped%29.jpg/330px-Tim_Berners-Lee_at_the_2025_Web_Summit_%28Cropped%29.jpg>"
+          },
+          {
+            "event": "<http://example.org/TitanicSinks>",
+            "person": "<http://example.org/Edward_Smith>",
+            "firstname": "\"Edward\"",
+            "lastname": "\"Smith\"",
+            "image": "<https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/EJ_Smith2.jpg/330px-EJ_Smith2.jpg>"
+          },
+          {
+            "event": "<http://example.org/TitanicSinks>",
+            "person": "<http://example.org/Thomas_Andrews>",
+            "firstname": "\"Thomas\"",
+            "lastname": "\"Andrews\"",
+            "image": "<https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/Thomas_Andrews_%C3%BCl.jpg/330px-Thomas_Andrews_%C3%BCl.jpg>"
+          },
+          {
+            "event": "<http://example.org/TitanicSinks>",
+            "person": "<http://example.org/Rose_DeWitt_Bukater>",
+            "firstname": "\"Rose\"",
+            "lastname": "\"DeWitt Bukater\"",
+            "image": "<https://hips.hearstapps.com/hmg-prod/images/the-movie-titanic-written-and-directed-by-james-cameron-news-photo-1687804785.jpg>"
+          },
+          {
+            "event": "<http://example.org/TitanicSinks>",
+            "person": "<http://example.org/Jack_Dawson>",
+            "firstname": "\"Jack\"",
+            "lastname": "\"Dawson\"",
+            "image": "<https://harpersbazaar.com.au/wp-content/uploads/2022/11/AC210765-BEDB-4C59-AF64-CB6FD707E5E7-951x1024.webp>"
+          },
+          {
+            "event": "<http://example.org/FirstHumanInSpace>",
+            "person": "<http://example.org/Yuri_Gagarin>",
+            "firstname": "\"Yuri\"",
+            "lastname": "\"Gagarin\"",
+            "image": "<https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/Yuri_Gagarin_with_awards_%28cropped%29_2.jpg/330px-Yuri_Gagarin_with_awards_%28cropped%29_2.jpg>"
+          }
+        ]
+
+  # A KB that tells in which country events took place
+  countries-kb:
+    build: ./knowledge-network/answering_kb
+    environment:
+      KE_URL: http://kbs-runtime:8280/rest
+      KB_ID: http://example.org/a-countries-knowledge-base-id
+      PREFIXES: |
+        {
+          "ex": "https://tno.nl/",
+          "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+          "rdfs": "http://www.w3.org/2000/01/rdf-schema#"
+        }
+      GRAPH_PATTERN: |
+        ?event ex:occurredInCountry ?country .
+        ?country rdf:type ex:Country .
+        ?country rdfs:label ?countryName .
+      KB_DATA: |
+        [
+          {
+            "event": "<https://tno.nl/BiggestClimateStrikes>",
+            "country": "<https://tno.nl/Sweden>",
+            "countryName": "\"Sweden\""
+          },
+          {
+            "event": "<https://tno.nl/FirstLandingOnTheMoon>",
+            "country": "<https://tno.nl/UnitedStates>",
+            "countryName": "\"United States\""
+          },
+          {
+            "event": "<https://tno.nl/IntroductionOfTheEuro>",
+            "country": "<https://tno.nl/Netherlands>",
+            "countryName": "\"Netherlands\""
+          },
+          {
+            "event": "<http://example.org/WrightBrothersFirstFlight>",
+            "country": "<https://tno.nl/UnitedStates>",
+            "countryName": "\"United States\""
+          },
+          {
+            "event": "<https://tno.nl/FallOfTheBerlinWall>",
+            "country": "<https://tno.nl/Germany>",
+            "countryName": "\"Germany\""
+          },
+          {
+            "event": "<https://tno.nl/InventionOfTheWorldWideWeb>",
+            "country": "<https://tno.nl/Switzerland>",
+            "countryName": "\"Switzerland\""
+          },
+          {
+            "event": "<http://example.org/TitanicSinks>",
+            "country": "<https://tno.nl/UnitedKingdom>",
+            "countryName": "\"United Kingdom\""
+          },
+          {
+            "event": "<http://example.org/FirstHumanInSpace>",
+            "country": "<https://tno.nl/Kazakhstan>",
+            "countryName": "\"Kazakhstan\""
+          }
+        ]
+
+  # A KB that tells more about the persons: birth year, profession and nationality
+  person-details-kb:
+    build: ./knowledge-network/answering_kb
+    environment:
+      KE_URL: http://kbs-runtime:8280/rest
+      KB_ID: http://example.org/a-person-details-knowledge-base-id
+      PREFIXES: |
+        {
+          "ex": "https://tno.nl/"
+        }
+      GRAPH_PATTERN: |
+        ?person ex:birthYear ?birthYear .
+        ?person ex:profession ?profession .
+        ?person ex:nationality ?nationality .
+      KB_DATA: |
+        [
+          {
+            "person": "<https://tno.nl/Neil_Armstrong>",
+            "birthYear": "\"1930\"^^<http://www.w3.org/2001/XMLSchema#integer>",
+            "profession": "\"astronaut\"",
+            "nationality": "<https://tno.nl/UnitedStates>"
+          },
+          {
+            "person": "<https://tno.nl/Greta_Thunberg>",
+            "birthYear": "\"2003\"^^<http://www.w3.org/2001/XMLSchema#integer>",
+            "profession": "\"climate activist\"",
+            "nationality": "<https://tno.nl/Sweden>"
+          },
+          {
+            "person": "<https://tno.nl/Buzz_Aldrin>",
+            "birthYear": "\"1930\"^^<http://www.w3.org/2001/XMLSchema#integer>",
+            "profession": "\"astronaut\"",
+            "nationality": "<https://tno.nl/UnitedStates>"
+          },
+          {
+            "person": "<https://tno.nl/Michael_Collins>",
+            "birthYear": "\"1930\"^^<http://www.w3.org/2001/XMLSchema#integer>",
+            "profession": "\"astronaut\"",
+            "nationality": "<https://tno.nl/UnitedStates>"
+          },
+          {
+            "person": "<https://tno.nl/Christine_Lagarde>",
+            "birthYear": "\"1956\"^^<http://www.w3.org/2001/XMLSchema#integer>",
+            "profession": "\"central banker\"",
+            "nationality": "<https://tno.nl/France>"
+          },
+          {
+            "person": "<http://example.org/Orville_Wright>",
+            "birthYear": "\"1871\"^^<http://www.w3.org/2001/XMLSchema#integer>",
+            "profession": "\"aviation pioneer\"",
+            "nationality": "<https://tno.nl/UnitedStates>"
+          },
+          {
+            "person": "<http://example.org/Wilbur_Wright>",
+            "birthYear": "\"1867\"^^<http://www.w3.org/2001/XMLSchema#integer>",
+            "profession": "\"aviation pioneer\"",
+            "nationality": "<https://tno.nl/UnitedStates>"
+          },
+          {
+            "person": "<https://tno.nl/Helmut_Kohl>",
+            "birthYear": "\"1930\"^^<http://www.w3.org/2001/XMLSchema#integer>",
+            "profession": "\"politician\"",
+            "nationality": "<https://tno.nl/Germany>"
+          },
+          {
+            "person": "<https://tno.nl/Guenter_Schabowski>",
+            "birthYear": "\"1929\"^^<http://www.w3.org/2001/XMLSchema#integer>",
+            "profession": "\"politician\"",
+            "nationality": "<https://tno.nl/Germany>"
+          },
+          {
+            "person": "<https://tno.nl/Tim_Berners-Lee>",
+            "birthYear": "\"1955\"^^<http://www.w3.org/2001/XMLSchema#integer>",
+            "profession": "\"computer scientist\"",
+            "nationality": "<https://tno.nl/UnitedKingdom>"
+          },
+          {
+            "person": "<http://example.org/Edward_Smith>",
+            "birthYear": "\"1850\"^^<http://www.w3.org/2001/XMLSchema#integer>",
+            "profession": "\"ship captain\"",
+            "nationality": "<https://tno.nl/UnitedKingdom>"
+          },
+          {
+            "person": "<http://example.org/Thomas_Andrews>",
+            "birthYear": "\"1873\"^^<http://www.w3.org/2001/XMLSchema#integer>",
+            "profession": "\"shipbuilder\"",
+            "nationality": "<https://tno.nl/UnitedKingdom>"
+          },
+          {
+            "person": "<http://example.org/Rose_DeWitt_Bukater>",
+            "birthYear": "\"1895\"^^<http://www.w3.org/2001/XMLSchema#integer>",
+            "profession": "\"socialite\"",
+            "nationality": "<https://tno.nl/UnitedStates>"
+          },
+          {
+            "person": "<http://example.org/Jack_Dawson>",
+            "birthYear": "\"1892\"^^<http://www.w3.org/2001/XMLSchema#integer>",
+            "profession": "\"artist\"",
+            "nationality": "<https://tno.nl/UnitedStates>"
+          },
+          {
+            "person": "<http://example.org/Yuri_Gagarin>",
+            "birthYear": "\"1934\"^^<http://www.w3.org/2001/XMLSchema#integer>",
+            "profession": "\"cosmonaut\"",
+            "nationality": "<https://tno.nl/SovietUnion>"
           }
         ]
 
@@ -79,7 +404,7 @@ services:
       KB_ID: http://example.org/a-main-historic-event-locations-knowledge-base-id
       PREFIXES: |
         {
-          "ex": "http://example.org/"
+          "ex": "https://tno.nl/"
         }
       ARGUMENT_GRAPH_PATTERN: |
         ?event a ex:MainHistoricEvent .
@@ -88,8 +413,8 @@ services:
       KB_DATA: |
         [
           {
-            "event": "<http://example.org/FirstLandingOnTheMoon>",
-            "location": "<http://example.org/Moon>"
+            "event": "<https://tno.nl/FirstLandingOnTheMoon>",
+            "location": "<https://tno.nl/Moon>"
           }
         ]
 
